@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danilo Soares - Pesquisa Google</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff;
+            color: #202124;
+            font-size: 14px;
+        }
+
+        /* ─── HEADER ─── */
+        .g-header {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px 10px;
+            border-bottom: 1px solid #e0e0e0;
+            gap: 16px;
+            position: sticky;
+            top: 0;
+            background: #fff;
+            z-index: 100;
+        }
+
+        .g-logo {
+            font-size: 26px;
+            font-weight: bold;
+            letter-spacing: -1px;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .g-logo .blue   { color: #4285F4; }
+        .g-logo .red    { color: #EA4335; }
+        .g-logo .yellow { color: #FBBC05; }
+        .g-logo .green  { color: #34A853; }
+
+        .g-search-bar {
+            flex: 1;
+            max-width: 692px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #dfe1e5;
+            border-radius: 24px;
+            padding: 8px 16px;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+
+        .g-search-bar input {
+            border: none;
+            outline: none;
+            flex: 1;
+            font-size: 16px;
+            color: #202124;
+        }
+
+        .g-search-icon { color: #9aa0a6; font-size: 18px; }
+
+        .g-nav {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 0 20px 0 180px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .g-nav-item {
+            padding: 10px 0;
+            font-size: 13px;
+            color: #5f6368;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            user-select: none;
+        }
+
+        .g-nav-item.active {
+            color: #1a73e8;
+            border-bottom-color: #1a73e8;
+            font-weight: 500;
+        }
+
+        /* ─── BODY ─── */
+        .g-body {
+            display: flex;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 20px 20px 20px 160px;
+            gap: 60px;
+        }
+
+        /* ─── LEFT ─── */
+        .g-results {
+            flex: 1;
+            max-width: 652px;
+        }
+
+        .g-stats {
+            color: #70757a;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        /* ─── BIRTHDAY BANNER ─── */
+        .birthday-banner {
+            background: linear-gradient(135deg, #e85d04, #d62828);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
+            color: white;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1);    box-shadow: 0 4px 16px rgba(0,0,0,0.18); }
+            50%       { transform: scale(1.01); box-shadow: 0 8px 28px rgba(0,0,0,0.26); }
+        }
+
+        .birthday-banner .cake { font-size: 48px; }
+        .birthday-banner h2 { font-size: 24px; font-weight: 700; margin: 8px 0 4px; }
+        .birthday-banner p { font-size: 14px; opacity: 0.9; }
+
+        /* ─── FEATURED SNIPPET ─── */
+        .featured-snippet {
+            border: 1px solid #dfe1e5;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .snippet-label {
+            font-size: 11px;
+            color: #5f6368;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+        }
+
+        .snippet-content {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .snippet-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e85d04, #d62828);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            flex-shrink: 0;
+        }
+
+        .snippet-info h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+        .snippet-info .role { color: #1a73e8; font-size: 13px; margin-bottom: 8px; }
+        .snippet-info p { font-size: 13px; color: #3c4043; line-height: 1.6; }
+
+        /* ─── RESULT ITEM ─── */
+        .result {
+            margin-bottom: 28px;
+        }
+
+        .result-url {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .result-url-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .result-url-link:hover .result-site { text-decoration: underline; }
+
+        .result-favicon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #e8eaed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .result-site { font-size: 14px; color: #202124; }
+        .result-breadcrumb { font-size: 12px; color: #4d5156; }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: 400;
+            color: #1a0dab;
+            line-height: 1.3;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+
+        .result-title a {
+            color: #1a0dab;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 400;
+        }
+
+        .result-title a:hover { text-decoration: underline; }
+        .result-title:hover { text-decoration: underline; }
+
+        .result-desc {
+            font-size: 14px;
+            color: #4d5156;
+            line-height: 1.6;
+        }
+
+        .result-desc .highlight { font-weight: 600; color: #202124; }
+        .result-desc .date { color: #70757a; }
+
+        .result-tag {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #1967d2;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        /* ─── NEWS RESULTS ─── */
+        .news-results {
+            border: 1px solid #dfe1e5;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .news-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 13px;
+            color: #70757a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .news-item {
+            display: flex;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f3f4;
+            gap: 14px;
+            cursor: pointer;
+        }
+
+        .news-item:last-child { border-bottom: none; }
+        .news-item:hover { background: #f8f9fa; }
+
+        .news-emoji { font-size: 24px; flex-shrink: 0; }
+
+        .news-title {
+            font-size: 14px;
+            color: #202124;
+            font-weight: 500;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .news-meta { font-size: 12px; color: #70757a; }
+
+        /* ─── PAA ─── */
+        .paa {
+            border: 1px solid #dfe1e5;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .paa-title {
+            padding: 14px 16px;
+            font-size: 16px;
+            font-weight: 500;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .paa-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f3f4;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .paa-item:last-child { border-bottom: none; }
+        .paa-item:hover { background: #f8f9fa; }
+        .paa-arrow { color: #5f6368; font-size: 18px; }
+
+        .paa-answer {
+            display: none;
+            padding: 0 16px 14px;
+            font-size: 13px;
+            color: #3c4043;
+            line-height: 1.6;
+            background: #f8f9fa;
+            border-bottom: 1px solid #f1f3f4;
+        }
+
+        .paa-item.open + .paa-answer { display: block; }
+        .paa-item.open .paa-arrow { transform: rotate(180deg); }
+
+        /* ─── SEARCHES ─── */
+        .related-searches {
+            margin-bottom: 28px;
+        }
+
+        .related-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: #202124;
+        }
+
+        .related-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .related-item {
+            border: 1px solid #dfe1e5;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #202124;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .related-item:hover { background: #f8f9fa; }
+        .related-item .rel-icon { color: #5f6368; }
+
+        /* ─── PAGINATION ─── */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 32px 0;
+            border-top: 1px solid #e0e0e0;
+            margin-top: 20px;
+        }
+
+        .page-num {
+            padding: 8px 12px;
+            color: #1a0dab;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .page-num:hover { background: #f1f3f4; }
+        .page-num.current { color: #202124; font-weight: bold; }
+
+        .page-next {
+            padding: 8px 16px;
+            color: #1a0dab;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* ─── KNOWLEDGE PANEL ─── */
+        .g-knowledge {
+            width: 380px;
+            flex-shrink: 0;
+        }
+
+        .kp-card {
+            border: 1px solid #dfe1e5;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .kp-header {
+            background: linear-gradient(135deg, #1a73e8, #0d47a1);
+            padding: 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .kp-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            margin: 0 auto 12px;
+            border: 3px solid rgba(255,255,255,0.4);
+        }
+
+        .kp-name { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+        .kp-role { font-size: 14px; opacity: 0.85; }
+
+        .kp-body { padding: 16px; }
+
+        .kp-row {
+            display: flex;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 13px;
+            gap: 12px;
+        }
+
+        .kp-row:last-child { border-bottom: none; }
+
+        .kp-label { color: #5f6368; min-width: 100px; flex-shrink: 0; }
+        .kp-value { color: #202124; }
+        .kp-value a { color: #1a73e8; text-decoration: none; }
+        .kp-value a:hover { text-decoration: underline; }
+
+        .kp-profiles {
+            display: flex;
+            gap: 12px;
+            padding: 12px 16px;
+            border-top: 1px solid #e0e0e0;
+            flex-wrap: wrap;
+        }
+
+        .kp-profile-link {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #f1f3f4;
+            border-radius: 16px;
+            font-size: 12px;
+            color: #202124;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .kp-profile-link:hover { background: #e8eaed; }
+
+        /* ─── DOSSIE ESPECIAL ─── */
+        .dossie-card {
+            border: 2px solid #fbbc05;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .dossie-header {
+            background: #fbbc05;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 13px;
+            color: #202124;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dossie-body { padding: 16px; }
+
+        .dossie-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 13px;
+        }
+
+        .dossie-item:last-child { border-bottom: none; }
+
+        .dossie-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+        .dossie-text { color: #3c4043; line-height: 1.5; }
+        .dossie-text strong { color: #202124; }
+
+        /* ─── CONFETTI ─── */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 14px;
+            top: -20px;
+            opacity: 0;
+            border-radius: 2px;
+            animation: confettiFall linear infinite;
+        }
+
+        @keyframes confettiFall {
+            0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0.3; }
+        }
+
+        /* ─── TOAST ─── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: #202124;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 999;
+            transition: transform 0.4s ease;
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* ─── TABLET ─── */
+        @media (max-width: 900px) {
+            .g-body { padding-left: 20px; flex-wrap: wrap; gap: 24px; }
+            .g-nav { padding-left: 20px; }
+            .g-knowledge { width: 100%; }
+        }
+
+        /* ─── MOBILE APP EXPERIENCE ─── */
+        @media (max-width: 600px) {
+
+            /* App-level background — cards flutuam sobre cinza */
+            body { background: #f1f3f4; }
+
+            /* ══ HEADER ══ */
+            .g-header {
+                padding: 8px 12px;
+                gap: 8px;
+                border-bottom: none;
+                box-shadow: 0 1px 4px rgba(0,0,0,0.14);
+            }
+            .g-logo { font-size: 20px; letter-spacing: -0.5px; }
+            .g-search-bar {
+                padding: 9px 14px;
+                background: #f1f3f4;
+                border: 1.5px solid #e0e0e0;
+                border-radius: 24px;
+                box-shadow: none;
+                gap: 8px;
+            }
+            .g-search-bar input { font-size: 15px; background: transparent; }
+            .g-header > div:last-child { display: none; }
+
+            /* ══ NAV TABS — scroll horizontal como app ══ */
+            .g-nav {
+                padding: 0 0 0 12px;
+                gap: 0;
+                overflow-x: auto;
+                white-space: nowrap;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                border-bottom: 1px solid #e0e0e0;
+                background: #fff;
+            }
+            .g-nav::-webkit-scrollbar { display: none; }
+            .g-nav-item {
+                font-size: 13px;
+                padding: 10px 14px;
+                flex-shrink: 0;
+                min-height: 44px;
+                display: inline-flex;
+                align-items: center;
+            }
+
+            /* ══ BODY — coluna única, knowledge panel PRIMEIRO ══ */
+            .g-body {
+                flex-direction: column;
+                padding: 10px 10px 40px;
+                gap: 0;
+                max-width: 100%;
+            }
+            .g-results { max-width: 100%; order: 2; }
+            .g-knowledge { width: 100%; order: 1; margin-bottom: 0; }
+
+            /* Esconde contador de resultados */
+            .g-stats { display: none; }
+
+            /* ══ BIRTHDAY BANNER ══ */
+            .birthday-banner {
+                border-radius: 16px;
+                padding: 18px 16px;
+                margin-bottom: 10px;
+            }
+            .birthday-banner .cake { font-size: 36px; }
+            .birthday-banner h2 { font-size: 18px; }
+            .birthday-banner p { font-size: 13px; }
+
+            /* ══ FEATURED SNIPPET — card ══ */
+            .featured-snippet {
+                border: none;
+                border-radius: 14px;
+                box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+                background: #fff;
+                margin-bottom: 10px;
+                padding: 14px;
+            }
+            .snippet-content {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+                text-align: center;
+            }
+            .snippet-info { text-align: left; }
+            .snippet-info h3 { font-size: 16px; }
+            .snippet-info .role { font-size: 12px; }
+            .snippet-info p { font-size: 13px; line-height: 1.55; }
+
+            /* ══ RESULT CARDS — viram cards nativos ══ */
+            .result {
+                background: #fff;
+                border-radius: 14px;
+                padding: 14px 14px 12px;
+                box-shadow: 0 1px 5px rgba(0,0,0,0.09);
+                margin-bottom: 10px;
+            }
+            .result-title { font-size: 17px; line-height: 1.35; }
+            .result-title a { font-size: 17px; }
+            .result-site { font-size: 13px; }
+            .result-breadcrumb { font-size: 12px; }
+            .result-desc { font-size: 13px; line-height: 1.5; }
+
+            /* ══ NEWS — card ══ */
+            .news-results {
+                border: none;
+                border-radius: 14px;
+                box-shadow: 0 1px 5px rgba(0,0,0,0.09);
+                background: #fff;
+                margin-bottom: 10px;
+            }
+            .news-title { font-size: 13px; }
+
+            /* ══ PAA — card ══ */
+            .paa {
+                border: none;
+                border-radius: 14px;
+                box-shadow: 0 1px 5px rgba(0,0,0,0.09);
+                background: #fff;
+                margin-bottom: 10px;
+            }
+            .paa-item { font-size: 14px; min-height: 44px; }
+            .paa-answer { font-size: 13px; }
+
+            /* ══ RELACIONADAS ══ */
+            .related-grid { grid-template-columns: 1fr; gap: 8px; }
+            .related-item {
+                background: #fff;
+                border-radius: 10px;
+                box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+                min-height: 44px;
+                font-size: 13px;
+            }
+            .related-title { font-size: 15px; }
+            .related-searches { margin-bottom: 10px; }
+
+            /* ══ PAGINATION — simplificada ══ */
+            .pagination { padding: 20px 0; gap: 2px; }
+            .page-num:not(.current) { display: none; }
+            .page-next { font-size: 14px; }
+
+            /* ══ KNOWLEDGE PANEL ══ */
+            .kp-card {
+                border: none;
+                border-radius: 16px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+                margin-bottom: 10px;
+            }
+            .kp-header { padding: 18px 16px 14px; border-radius: 16px 16px 0 0; }
+            .kp-name { font-size: 20px; }
+            .kp-role { font-size: 13px; }
+            .kp-body { padding: 10px 14px; }
+            .kp-row { font-size: 13px; padding: 9px 0; gap: 8px; }
+            .kp-label { min-width: 76px; font-size: 12px; color: #70757a; flex-shrink: 0; }
+            .kp-value { font-size: 13px; }
+            .kp-profiles { gap: 8px; padding: 10px 14px; flex-wrap: wrap; }
+            .kp-profile-link { font-size: 13px; padding: 8px 14px; min-height: 36px; }
+
+            /* ══ DOSSIE CARD ══ */
+            .dossie-card {
+                border-radius: 14px;
+                overflow: hidden;
+                margin-bottom: 10px;
+                box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+            }
+            .dossie-item { font-size: 13px; padding: 9px 0; }
+            .dossie-text { line-height: 1.5; }
+
+            /* ══ CARD FINAL ══ */
+            .final-card {
+                border-radius: 14px !important;
+                box-shadow: 0 1px 6px rgba(52,168,83,0.2);
+                margin-bottom: 10px;
+            }
+
+            /* ══ TOAST ══ */
+            .toast {
+                font-size: 13px;
+                padding: 10px 18px;
+                width: 90%;
+                text-align: center;
+                bottom: 20px;
+                border-radius: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ CONFETTI ══ -->
+<div id="confetti-container"></div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast">🎂 Feliz aniversário, Danilo! 25 anos de existência no plano!</div>
+
+<!-- ══════════ HEADER ══════════ -->
+<header class="g-header">
+    <div class="g-logo">
+        <span class="blue">G</span><span class="red">o</span><span class="yellow">o</span><span class="blue">g</span><span class="green">l</span><span class="red">e</span>
+    </div>
+    <div class="g-search-bar">
+        <span class="g-search-icon">🔍</span>
+        <input type="text" value="Danilo Soares" readonly>
+        <span style="color:#9aa0a6; cursor:pointer;">✕</span>
+        <span style="margin-left:8px; color:#9aa0a6; cursor:pointer;">🎤</span>
+    </div>
+    <div style="display:flex;gap:12px;margin-left:auto;align-items:center;">
+        <span style="font-size:13px;color:#1a73e8;cursor:pointer;">Gmail</span>
+        <span style="font-size:13px;color:#1a73e8;cursor:pointer;">Imagens</span>
+        <div style="width:32px;height:32px;background:#1a73e8;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;cursor:pointer;font-size:13px;">E</div>
+    </div>
+</header>
+
+<!-- ══════════ NAV ══════════ -->
+<nav class="g-nav">
+    <div class="g-nav-item active">🔵 Tudo</div>
+    <div class="g-nav-item">📰 Notícias</div>
+    <div class="g-nav-item">🖼 Imagens</div>
+    <div class="g-nav-item">🎥 Vídeos</div>
+    <div class="g-nav-item">📚 Livros</div>
+    <div class="g-nav-item" style="margin-left:auto;">⚙️ Configurações</div>
+    <div class="g-nav-item">🛠 Ferramentas</div>
+</nav>
+
+<!-- ══════════ BODY ══════════ -->
+<div class="g-body">
+
+    <!-- ═══════ LEFT — RESULTS ═══════ -->
+    <div class="g-results">
+
+        <div class="g-stats">Cerca de <strong>847.000</strong> resultados (0,42 segundos) — último acesso em 06/12/2026</div>
+
+        <!-- BIRTHDAY BANNER -->
+        <div class="birthday-banner">
+            <div class="cake">🎂</div>
+            <h2>🎉 Feliz 25 Anos, Danilo Soares! 🎉</h2>
+            <p>Google detectou que hoje, 06/12/2026, é o aniversário do sujeito mais pesquisado de hoje.</p>
+        </div>
+
+        <!-- FEATURED SNIPPET -->
+        <div class="featured-snippet">
+            <div class="snippet-label">📌 Trecho em destaque</div>
+            <div class="snippet-content">
+                <img src="danilo_foto.jpg" alt="Danilo Soares" class="snippet-avatar" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #e8e8e8;">
+                <div class="snippet-info">
+                    <h3>Danilo Soares</h3>
+                    <div class="role">AI Engineer · Fundador da Brixly &amp; do Finâncio · 25 anos</div>
+                    <p>Danilo Soares é um engenheiro de IA brasileiro, nascido em 06 de dezembro de 2000. Criou a <strong>Brixly</strong> — plataforma que gera sites com IA e vende para empresas locais — e o <strong>Finâncio</strong> — assistente financeiro via WhatsApp com personalidade sarcástica. Especialista em fazer bots que falam palavrão e cobram contas até a pessoa pagar. Atualmente com <strong>170 seguidores no Instagram</strong> e <strong>0 posts</strong> (porque postar é pra quem tem tempo).</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULT 1 — Finâncio -->
+        <div class="result">
+            <div class="result-url">
+                <a class="result-url-link" href="https://emdia.brixly.com.br" target="_blank" rel="noopener">
+                    <div class="result-favicon">💰</div>
+                    <div>
+                        <div class="result-site">emdia.brixly.com.br</div>
+                        <div class="result-breadcrumb">emdia.brixly.com.br › inicio › produto</div>
+                    </div>
+                </a>
+            </div>
+            <div class="result-title"><a href="https://emdia.brixly.com.br" target="_blank" rel="noopener">Finâncio — Teu dinheiro sob controle. Na marra.</a> <span class="result-tag">⭐ Projeto próprio</span></div>
+            <div class="result-desc">
+                <span class="date">6 de dezembro de 2026 — </span>
+                O <span class="highlight">Finâncio</span> é uma IA para WhatsApp criada por <span class="highlight">Danilo Soares</span>. Manda um áudio, foto de boleto ou texto — ele anota, lembra das contas antes de vencer e te diz a real sobre o teu mês. <strong>R$ 29,90/mês.</strong> "Sem planilha, sem app, sem passar pano." Ironicamente, o criador precisou do próprio produto pra sobreviver.
+            </div>
+        </div>
+
+        <!-- RESULT 2 — Instagram -->
+        <div class="result">
+            <div class="result-url">
+                <a class="result-url-link" href="https://www.instagram.com/danilo.soares_dev/" target="_blank" rel="noopener">
+                    <div class="result-favicon">📸</div>
+                    <div>
+                        <div class="result-site">instagram.com</div>
+                        <div class="result-breadcrumb">instagram.com › danilo.soares_dev</div>
+                    </div>
+                </a>
+            </div>
+            <div class="result-title"><a href="https://www.instagram.com/danilo.soares_dev/" target="_blank" rel="noopener">@danilo.soares_dev — Danilo Soares • Instagram</a></div>
+            <div class="result-desc">
+                <span class="highlight">170 seguidores</span> · <span class="highlight">217 seguindo</span> · <span class="highlight">0 posts</span>.
+                "A IA não vai tirar seu lugar. Quem sabe usar ela, talvez. Todo modelo erra, eu também. A gente itera 🔁 AI Engineer"
+                — conta criada há anos, nenhum post publicado. Nível de mistério: <strong>máximo</strong>. Nível de preguiça: <strong>também máximo</strong>.
+            </div>
+        </div>
+
+        <!-- RESULT 3 — Brixly -->
+        <div class="result">
+            <div class="result-url">
+                <a class="result-url-link" href="https://brixly.com.br" target="_blank" rel="noopener">
+                    <div class="result-favicon">🧱</div>
+                    <div>
+                        <div class="result-site">brixly.com.br</div>
+                        <div class="result-breadcrumb">brixly.com.br › inicio › produto</div>
+                    </div>
+                </a>
+            </div>
+            <div class="result-title"><a href="https://brixly.com.br" target="_blank" rel="noopener">Brixly — Crie sites com IA e venda para empresas locais</a> <span class="result-tag">⭐ Projeto próprio</span></div>
+            <div class="result-desc">
+                <span class="date">2026 — </span>
+                <span class="highlight">Brixly</span> é a plataforma criada por <span class="highlight">Danilo Soares</span> que encontra empresas no Google Maps, gera sites personalizados com IA e entrega tudo via WhatsApp no mesmo dia — sem saber programar. <strong>R$ 143/mês ou 12x R$ 109.</strong> O Finâncio inclusive roda em cima da infraestrutura da Brixly. Descobrir isso foi o momento "ah, faz sentido" do dossiê.
+            </div>
+        </div>
+
+        <!-- RESULT 4 — LinkedIn -->
+        <div class="result">
+            <div class="result-url">
+                <a class="result-url-link" href="https://www.linkedin.com/in/danilo-backend/" target="_blank" rel="noopener">
+                    <div class="result-favicon">💼</div>
+                    <div>
+                        <div class="result-site">linkedin.com</div>
+                        <div class="result-breadcrumb">linkedin.com › in › danilo-backend</div>
+                    </div>
+                </a>
+            </div>
+            <div class="result-title"><a href="https://www.linkedin.com/in/danilo-backend/" target="_blank" rel="noopener">Danilo Soares — AI Engineer | Founder @ Finâncio &amp; Brixly | LinkedIn</a></div>
+            <div class="result-desc">
+                <span class="highlight">AI Engineer</span> especializado em agentes conversacionais, LLMs e produtos que ninguém pediu mas todo mundo precisava. Fundou o <strong>Finâncio</strong> e a <strong>Brixly</strong> — dois produtos, uma missão: automatizar tudo antes que alguém perceba. <strong>Conexões:</strong> 217 (mesmo número de quem ele segue no Instagram — coincidência? Não acho).
+            </div>
+        </div>
+
+        <!-- NEWS RESULTS -->
+        <div class="news-results">
+            <div class="news-header">📰 Notícias sobre Danilo Soares</div>
+            <div class="news-item">
+                <div class="news-emoji">🤖</div>
+                <div>
+                    <div class="news-title">"Brasileiro cria IA que fala palavrão pra te lembrar de pagar o boleto" — TechBrasil</div>
+                    <div class="news-meta">techbrasil.com.br · há 3 meses</div>
+                </div>
+            </div>
+            <div class="news-item">
+                <div class="news-emoji">📱</div>
+                <div>
+                    <div class="news-title">Finâncio: o assistente que cobra R$29,90/mês e ganha mais que o dono no começo — Startups BR</div>
+                    <div class="news-meta">startupsbr.com · há 2 meses</div>
+                </div>
+            </div>
+            <div class="news-item">
+                <div class="news-emoji">😤</div>
+                <div>
+                    <div class="news-title">"Meu próprio bot me xingou quando vi meu extrato de novembro" — depoimento do criador</div>
+                    <div class="news-meta">producthunt.com · há 1 mês</div>
+                </div>
+            </div>
+            <div class="news-item">
+                <div class="news-emoji">🎂</div>
+                <div>
+                    <div class="news-title">Danilo Soares faz 25 anos hoje — bot envia parabéns com xingamento incluído</div>
+                    <div class="news-meta">lumen.news · há 1 hora</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULT 4 — Diário Oficial -->
+        <div class="result">
+            <div class="result-url">
+                <div class="result-favicon">📜</div>
+                <div>
+                    <div class="result-site">in.gov.br</div>
+                    <div class="result-breadcrumb">in.gov.br › diario-oficial › publicacoes</div>
+                </div>
+            </div>
+            <div class="result-title">Diário Oficial da União — Publicações sobre Danilo Soares</div>
+            <div class="result-desc">
+                <strong>DOU 03/06/2026, Seção 3, p. 142:</strong> DANILO SOARES, CPF ***.123.456-**, registra marca <em>"FINÂNCIO"</em> na categoria de serviços financeiros digitais (INPI Nº 926.847.312). ·
+                <strong>DOU 15/09/2026:</strong> MEI DANILO SOARES, CNAE 6201-5/01, atividade de desenvolvimento de programas de computador sob encomenda — situação: <em>ATIVA</em>.
+            </div>
+        </div>
+
+        <!-- RESULT 5 — "Registros Judiciais" (fake engraçado) -->
+        <div class="result">
+            <div class="result-url">
+                <div class="result-favicon">⚖️</div>
+                <div>
+                    <div class="result-site">tjsp.jus.br</div>
+                    <div class="result-breadcrumb">tjsp.jus.br › processos › consulta-publica</div>
+                </div>
+            </div>
+            <div class="result-title">Processos Judiciais — Danilo Soares <span class="result-tag">📋 2 processos</span></div>
+            <div class="result-desc">
+                <strong>Processo 0012.345-67.2026:</strong> Autor propõe ação contra próprio bot por <em>"assédio reiterado via WhatsApp"</em> ao cobrar conta de luz vencida 47 vezes. Juíza declarou improcedente por "o réu é código-fonte e não tem legitimidade passiva". ·
+                <strong>Processo 0098.765-43.2026:</strong> Reclamação no Procon pelo nome "Finâncio" ser similar a "Financio" — arquivado por falta de dano real, já que ninguém usava o outro.
+            </div>
+        </div>
+
+        <!-- RESULT 6 — Wikipedia -->
+        <div class="result">
+            <div class="result-url">
+                <div class="result-favicon">📖</div>
+                <div>
+                    <div class="result-site">pt.wikipedia.org</div>
+                    <div class="result-breadcrumb">pt.wikipedia.org › wiki › Danilo_Soares_(desenvolvedor)</div>
+                </div>
+            </div>
+            <div class="result-title">Danilo Soares (desenvolvedor) — Wikipédia, a enciclopédia livre</div>
+            <div class="result-desc">
+                <span class="highlight">Danilo Soares</span> (nascido em 6 de dezembro de 2001) é um <span class="highlight">engenheiro de inteligência artificial</span> brasileiro, criador do aplicativo de gestão financeira Finâncio (2026). É conhecido por criar o primeiro assistente financeiro brasileiro com <em>"personalidade de ex-namorado que fica cobrando"</em>... <span style="color:#1a0dab;cursor:pointer;">[continuar lendo]</span>
+            </div>
+        </div>
+
+        <!-- RESULT 7 — Senha Vazada (piada) -->
+        <div class="result">
+            <div class="result-url">
+                <div class="result-favicon">🔐</div>
+                <div>
+                    <div class="result-site">haveibeenpwned.com</div>
+                    <div class="result-breadcrumb">haveibeenpwned.com › breach › danilo-soares</div>
+                </div>
+            </div>
+            <div class="result-title">Have I Been Pwned? — Danilo Soares <span class="result-tag">⚠️ Vazamento detectado</span></div>
+            <div class="result-desc">
+                E-mail associado a <span class="highlight">1 vazamento de dados</span>. Senha detectada em banco de dados: <strong>Destru****007!!</strong> — recomendamos trocar. <em>(Mas sabemos que você não vai trocar. É a mesma que você usa em tudo desde 2018.)</em>
+            </div>
+        </div>
+
+        <!-- PAA -->
+        <div class="paa">
+            <div class="paa-title">As pessoas também perguntam</div>
+
+            <div class="paa-item" onclick="togglePAA(this)">
+                Por que o Danilo Soares criou um bot que xinga?
+                <span class="paa-arrow">▾</span>
+            </div>
+            <div class="paa-answer">
+                Segundo o próprio criador: "Educação você encontra no gerente do banco, que sorri enquanto te fode nos juros. Eu falo na sua cara e de graça." O Finâncio usa linguagem agressiva como mecanismo de engajamento — pesquisas internas mostram que usuários têm 3x mais chance de pagar a conta quando o bot os chama de "desgraça".
+            </div>
+
+            <div class="paa-item" onclick="togglePAA(this)">
+                Quantos posts o Danilo Soares tem no Instagram?
+                <span class="paa-arrow">▾</span>
+            </div>
+            <div class="paa-answer">
+                Zero. 0. Nenhum. Zilch. O perfil @danilo.soares_dev foi criado, teve a bio preenchida com cuidado, o link do Finâncio foi colocado, e então... nada. Experts em marketing digital classificam isso como "estratégia de mistério". Amigos classificam como preguiça.
+            </div>
+
+            <div class="paa-item" onclick="togglePAA(this)">
+                O Danilo Soares usa a mesma senha pra tudo?
+                <span class="paa-arrow">▾</span>
+            </div>
+            <div class="paa-answer">
+                Sim. É "Destru****007!!" desde aproximadamente 2019. Especialistas em segurança da informação choram todo dia por causa disso. O INSS já abriu protocolo de preocupação. O Finâncio — irônico — não aceita senha fraca dos usuários, mas o criador usa a mesma em tudo.
+            </div>
+
+            <div class="paa-item" onclick="togglePAA(this)">
+                O que é o Finâncio e quem criou?
+                <span class="paa-arrow">▾</span>
+            </div>
+            <div class="paa-answer">
+                Finâncio é um assistente financeiro de IA via WhatsApp criado por Danilo Soares em 2026. Custa R$ 29,90/mês, tem 3 dias grátis, e responde no estilo de um amigo sem paciência que por acaso entende de finanças. Funcionalidades: anota gastos por texto/áudio/foto, lembra boletos, fecha mês automaticamente, pode responder seus contatos no seu estilo. Integra com Google Calendar, Gmail, Jira e Cakto.
+            </div>
+        </div>
+
+        <!-- RELATED SEARCHES -->
+        <div class="related-searches">
+            <div class="related-title">Pesquisas relacionadas</div>
+            <div class="related-grid">
+                <div class="related-item">
+                    <span class="rel-icon">🔍</span>
+                    <span>Danilo Soares Finâncio WhatsApp</span>
+                </div>
+                <div class="related-item">
+                    <span class="rel-icon">🔍</span>
+                    <span>por que Danilo Soares não posta nada</span>
+                </div>
+                <div class="related-item">
+                    <span class="rel-icon">🔍</span>
+                    <span>Danilo Soares senha favorita</span>
+                </div>
+                <div class="related-item">
+                    <span class="rel-icon">🔍</span>
+                    <span>AI engineer brasileiro sarcástico</span>
+                </div>
+                <div class="related-item">
+                    <span class="rel-icon">🔍</span>
+                    <span>Danilo Soares aniversário 25 anos</span>
+                </div>
+                <div class="related-item">
+                    <span class="rel-icon">🔍</span>
+                    <span>como cancelar bot que não para de me cobrar</span>
+                </div>
+                <div class="related-item">
+                    <span class="rel-icon">🔍</span>
+                    <span>Danilo Soares @danilo.soares_dev</span>
+                </div>
+                <div class="related-item">
+                    <span class="rel-icon">🔍</span>
+                    <span>destruidor007!! segurança senha</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="pagination">
+            <span style="color:#202124;margin-right:8px;">G</span>
+            <span class="page-num current">1</span>
+            <span class="page-num">2</span>
+            <span class="page-num">3</span>
+            <span class="page-num">4</span>
+            <span class="page-num">5</span>
+            <span class="page-num">6</span>
+            <span class="page-num">7</span>
+            <span class="page-num">8</span>
+            <span class="page-num">9</span>
+            <span class="page-num">10</span>
+            <span class="page-next">Próxima ›</span>
+        </div>
+
+    </div><!-- /results -->
+
+    <!-- ═══════ RIGHT — KNOWLEDGE PANEL ═══════ -->
+    <div class="g-knowledge">
+
+        <!-- Knowledge Card -->
+        <div class="kp-card">
+            <div class="kp-header">
+                <img src="danilo_foto.jpg" alt="Danilo Soares" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid #e8e8e8;display:block;margin:0 auto 10px;">
+                <div class="kp-name">Danilo Soares</div>
+                <div class="kp-role">AI Engineer · Fundador</div>
+            </div>
+            <div class="kp-body">
+                <div class="kp-row">
+                    <div class="kp-label">Nascimento</div>
+                    <div class="kp-value">06 de dezembro de 2001 (25 anos 🎂)</div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Profissão</div>
+                    <div class="kp-value">AI Engineer, Fundador de Startup</div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Empresa</div>
+                    <div class="kp-value"><a href="https://brixly.com.br" target="_blank">Brixly</a> + <a href="https://emdia.brixly.com.br" target="_blank">Finâncio</a></div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Brixly</div>
+                    <div class="kp-value"><a href="https://brixly.com.br" target="_blank">brixly.com.br</a> — sites com IA</div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Finâncio</div>
+                    <div class="kp-value"><a href="https://emdia.brixly.com.br" target="_blank">emdia.brixly.com.br</a> — IA financeira</div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Especialidade</div>
+                    <div class="kp-value">IA, bots WhatsApp, LLMs, agentes conversacionais</div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Localização</div>
+                    <div class="kp-value">Anápolis, GO 📍</div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Status</div>
+                    <div class="kp-value">Pai 🍼 (2026 — presente)</div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Faturamento</div>
+                    <div class="kp-value">R$ 1k/mês na 1ª semana da Brixly</div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Meta</div>
+                    <div class="kp-value">R$ 20k/mês ("vou no tráfego pago")</div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Seguidores</div>
+                    <div class="kp-value">170 (meta: 1000 até o 27º aniversário)</div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Posts Insta</div>
+                    <div class="kp-value">0 (perfil de vitrola — toca mas não produz)</div>
+                </div>
+                <div class="kp-row">
+                    <div class="kp-label">Senha</div>
+                    <div class="kp-value">●●●●●●●●●●●● (você sabe qual é)</div>
+                </div>
+            </div>
+            <div class="kp-profiles">
+                <a class="kp-profile-link" href="https://www.instagram.com/danilo.soares_dev/" target="_blank">📸 Instagram</a>
+                <a class="kp-profile-link" href="https://brixly.com.br" target="_blank">🧱 Brixly</a>
+                <a class="kp-profile-link" href="https://emdia.brixly.com.br" target="_blank">💰 Finâncio</a>
+                <a class="kp-profile-link" href="https://www.linkedin.com/in/danilo-backend/" target="_blank">💼 LinkedIn</a>
+            </div>
+        </div>
+
+        <!-- Dossiê Secreto -->
+        <div class="dossie-card">
+            <div class="dossie-header">🗂️ DOSSIÊ SECRETO — INTEL LUMEN 2026</div>
+            <div class="dossie-body">
+                <div class="dossie-item">
+                    <div class="dossie-icon">🤖</div>
+                    <div class="dossie-text">Criou uma IA que fala palavrão pra lembrar o usuário de pagar boleto. <strong>Funciona.</strong></div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">📱</div>
+                    <div class="dossie-text">Tem Instagram com 0 posts. Bio perfeita. Link no bio. Nenhum conteúdo. <strong>Energia pura de lurker.</strong></div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">🔐</div>
+                    <div class="dossie-text">Usa <strong>a mesma senha</strong> desde o ensino médio. É bom em segurança de dados de outros. Os próprios são outra história.</div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">💸</div>
+                    <div class="dossie-text">Cobra R$29,90/mês de outros pra controlar dinheiro. Status financeiro próprio: <strong>em construção (como o produto)</strong>.</div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">🎂</div>
+                    <div class="dossie-text">Faz <strong>25 anos hoje (06/12/2026)</strong>. Sobreviveu mais um ano sem fazer, nas palavras do próprio amigo, "merda irreversível".</div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">🍼</div>
+                    <div class="dossie-text">Virou pai em 2026. Primeira compra emergencial com dinheiro de startup: <strong>fralda</strong>. Prioridades corretas.</div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">💻</div>
+                    <div class="dossie-text">Rodou a Brixly no próprio notebook antes de ter servidor. <em>"Tá crescendo, não dá pra deixar no notebook."</em> Meta: AWS. Realidade: Contabo R$80/mês.</div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">🤝</div>
+                    <div class="dossie-text">Recusou investidor explicitamente: <em>"pra ter sócio enchendo o saco dps, compensa nc."</em> Vai chegar nos 20k sozinho ou morrer tentando.</div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">🏆</div>
+                    <div class="dossie-text">Faturou R$ 1k na primeira semana da Brixly. Não comemorou. Já estava pensando nos <strong>20k do próximo mês</strong>.</div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">👔</div>
+                    <div class="dossie-text">Passou em entrevista pra <strong>Tech Lead (12k)</strong> numa empresa com 50 programadores mais velhos que ele. Reação: <em>"acho que não esperam que vai ser alguém mais novo."</em></div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">😴</div>
+                    <div class="dossie-text">Produtividade registrada: <em>"Fiz porra nenhuma hoje. Só dormi."</em> No dia seguinte, lançou feature nova. É assim que funciona.</div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">🌍</div>
+                    <div class="dossie-text"><em>"Certeza que se juntarmos a gente domina o mundo."</em> Plano pendente. Parceiro disponível.</div>
+                </div>
+                <div class="dossie-item">
+                    <div class="dossie-icon">🔁</div>
+                    <div class="dossie-text">Filosofia de vida: "Todo modelo erra, eu também. A gente itera." Aplica ao produto, ao código e à vida.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mensagem final -->
+        <div class="final-card" style="border:2px solid #34A853;border-radius:8px;padding:16px;text-align:center;background:#f8fff8;">
+            <div style="font-size:32px;margin-bottom:8px;">🥳</div>
+            <div style="font-weight:700;font-size:16px;color:#202124;margin-bottom:8px;">Feliz Aniversário, meu caro!</div>
+            <div style="font-size:13px;color:#3c4043;line-height:1.6;">
+                25 anos. Pai. Fundador. Tech Lead. Zero posts no Instagram.<br><br>
+                Que a <strong>Brixly</strong> chegue nos 20k,<br>
+                que o <strong>Finâncio</strong> exploda de usuários,<br>
+                que seu filho herde o talento e <strong>não a senha</strong>,<br>
+                e que você finalmente <strong>poste algo</strong> no Instagram pelo amor de Deus.<br><br>
+                Com carinho (e dados públicos), 🕵️<br>
+                <strong>— Lumen Inteligência Inc.</strong>
+            </div>
+        </div>
+
+    </div><!-- /knowledge -->
+
+</div><!-- /body -->
+
+<script>
+    // ── Confetti
+    const colors = ['#FF5252','#FFEB3B','#4CAF50','#2196F3','#9C27B0','#FF9800','#E91E63'];
+    const container = document.getElementById('confetti-container');
+    for (let i = 0; i < 60; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDuration = (3 + Math.random() * 5) + 's';
+        piece.style.animationDelay = (Math.random() * 6) + 's';
+        piece.style.width = (8 + Math.random() * 8) + 'px';
+        piece.style.height = (10 + Math.random() * 10) + 'px';
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        container.appendChild(piece);
+    }
+
+    // ── Toast
+    setTimeout(() => {
+        const toast = document.getElementById('toast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+    }, 1000);
+
+    // ── PAA toggle
+    function togglePAA(el) {
+        const wasOpen = el.classList.contains('open');
+        document.querySelectorAll('.paa-item.open').forEach(e => e.classList.remove('open'));
+        if (!wasOpen) el.classList.add('open');
+    }
+</script>
+
+</body>
+</html>
